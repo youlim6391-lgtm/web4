@@ -1,0 +1,113 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+
+const questions = [
+  { q: "연인이 하루종일 연락이 안 된다면?", a: [
+    { text: "걱정돼서 계속 연락한다", type: "A" },
+    { text: "기다린다", type: "B" },
+    { text: "내 할 일 한다", type: "C" },
+    { text: "삐진다", type: "D" },
+  ]},
+  { q: "데이트 스타일은?", a: [
+    { text: "계획형", type: "A" },
+    { text: "적당히", type: "B" },
+    { text: "즉흥", type: "C" },
+    { text: "집데이트", type: "D" },
+  ]},
+  { q: "연애에서 중요한 건?", a: [
+    { text: "신뢰", type: "A" },
+    { text: "편안함", type: "B" },
+    { text: "자유", type: "C" },
+    { text: "애정표현", type: "D" },
+  ]},
+  { q: "질투는?", a: [
+    { text: "많다", type: "A" },
+    { text: "조금", type: "B" },
+    { text: "거의 없음", type: "C" },
+    { text: "엄청 많다", type: "D" },
+  ]},
+  { q: "연락 스타일?", a: [
+    { text: "자주", type: "A" },
+    { text: "적당히", type: "B" },
+    { text: "필요할 때만", type: "C" },
+    { text: "상대가 먼저", type: "D" },
+  ]},
+];
+
+const characters = ["마이키","드라켄","바지","란","이자나","와카사","산즈","카쿠쵸"];
+
+const reasons = {
+  "마이키": "너는 마이키의 불안함을 감싸줄 수 있는 사람이고, 그는 너를 끝까지 지켜줄 가능성이 매우 높다.",
+  "드라켄": "안정적인 관계를 만들어주는 최고의 파트너. 오래 갈수록 더 좋은 연애.",
+  "바지": "친구 같은 연애 + 뜨거운 감정. 재밌고 진심인 관계.",
+  "란": "설레는 연애 최강자. 매일이 자극적이고 재밌는 연애.",
+  "이자나": "너에게 깊게 의존하고 강하게 사랑하는 스타일.",
+  "와카사": "편안하고 성숙한 연애. 마음이 안정됨.",
+  "산즈": "강렬하고 위험한 사랑. 감정 몰입 MAX.",
+  "카쿠쵸": "순정 100%. 믿고 맡길 수 있는 연애.",
+};
+
+function randomCompatibility() {
+  const obj = {};
+  characters.forEach(c => obj[c] = Math.floor(Math.random()*41)+60);
+  return obj;
+}
+
+export default function LoveStyleQuiz() {
+  const [step, setStep] = useState(0);
+  const [score, setScore] = useState({A:0,B:0,C:0,D:0});
+  const [result, setResult] = useState(null);
+  const [compat, setCompat] = useState({});
+  const [best, setBest] = useState("");
+
+  const answer = (type) => {
+    const s = {...score};
+    s[type]++;
+    setScore(s);
+
+    if(step+1 < questions.length){
+      setStep(step+1);
+    } else {
+      const comp = randomCompatibility();
+      setCompat(comp);
+
+      const bestChar = Object.keys(comp).reduce((a,b)=> comp[a]>comp[b]?a:b);
+      setBest(bestChar);
+      setResult(true);
+    }
+  };
+
+  return (
+    <div style={{display:"flex",justifyContent:"center",alignItems:"center",height:"100vh",background:"#ffd6e7"}}>
+      <div style={{background:"white",padding:"20px",borderRadius:"20px",width:"350px"}}>
+        
+        {!result ? (
+          <motion.div key={step} initial={{opacity:0,y:20}} animate={{opacity:1,y:0}}>
+            <h3>{questions[step].q}</h3>
+            {questions[step].a.map((ans,i)=>(
+              <button key={i} onClick={()=>answer(ans.type)} style={{display:"block",margin:"10px 0",width:"100%"}}>
+                {ans.text}
+              </button>
+            ))}
+          </motion.div>
+        ) : (
+          <motion.div initial={{opacity:0}} animate={{opacity:1}}>
+            <h2>💖 결과</h2>
+            <h3>최고 궁합: {best}</h3>
+            <p>{reasons[best]}</p>
+
+            <h4>전체 궁합</h4>
+            {Object.entries(compat).map(([name,p])=>(
+              <div key={name}>
+                {name} {p}%
+                <div style={{background:"#eee",height:"6px"}}>
+                  <div style={{width:`${p}%`,background:"hotpink",height:"6px"}}/>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        )}
+      </div>
+    </div>
+  );
+}
